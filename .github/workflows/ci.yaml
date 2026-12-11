@@ -20,11 +20,11 @@ on:
 jobs:
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install tools
         run: pipx install tox
       - name: Run linters
@@ -32,9 +32,8 @@ jobs:
 
   build:
     name: Build charms
-    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v29.0.0
+    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
     with:
-      charmcraft-snap-channel: latest/candidate  # TODO: remove after charmcraft 3.3 stable release
       path-to-charm-directory: ${{ matrix.path }}
       cache: false  # TODO: fix after being added to ccc
     strategy:
@@ -46,6 +45,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        arch:
+          - amd64
+          - arm64
         tox-environments:
           - integration-charm
           - integration-ha
@@ -53,15 +55,19 @@ jobs:
         tls:
           - "--tls"
           - ""
-    name: ${{ matrix.tox-environments }} ${{ matrix.tls }}
+        exclude:
+          # The identity bundle (IAM) charms are not published for arm64.
+          - arch: arm64
+            tox-environments: integration-oauth
+    name: ${{ matrix.tox-environments }} ${{ matrix.tls }} - ${{ matrix.arch }}
     needs:
       - lint
       - build
-    runs-on:  self-hosted-linux-amd64-noble-large
+    runs-on: ${{ format('self-hosted-linux-{0}-noble-large', matrix.arch) }}
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup operator environment
         run: |
           sudo snap install concierge --classic
@@ -71,7 +77,7 @@ jobs:
           pipx install tox
           pipx ensurepath
       - name: Download packed charm(s)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: ${{ needs.build.outputs.artifact-prefix }}-*
           merge-multiple: true

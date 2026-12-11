@@ -12,7 +12,7 @@ from typing import BinaryIO, Iterable
 from charmlibs import pathops
 from ops.pebble import Layer
 
-from literals import CONFIG_DIR
+from literals import ARCHITECTURE, CONFIG_DIR
 
 
 class Paths:
@@ -44,12 +44,12 @@ class Paths:
     @property
     def jar(self) -> str:
         """Path to the Kafka UI application jar started by the service."""
-        return "/opt/kafka-ui/libs/api-1.3.0.jar"
+        return "/opt/kafka-ui/libs/api-1.5.0.jar"
 
     @property
     def java_cacerts(self) -> str:
         """Path to the JDK default truststore (public CA roots) shipped in the image."""
-        return "/usr/lib/jvm/java-21-openjdk-amd64/lib/security/cacerts"
+        return f"/usr/lib/jvm/java-25-openjdk-{ARCHITECTURE}/lib/security/cacerts"
 
     @property
     def java_truststore(self) -> str:

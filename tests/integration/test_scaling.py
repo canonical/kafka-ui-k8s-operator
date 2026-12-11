@@ -10,6 +10,7 @@ from pathlib import Path
 import jubilant
 from helpers import (
     APP_NAME,
+    DEFAULT_CONSTRAINTS,
     IMAGE_RESOURCE_KEY,
     IMAGE_URI,
     KAFKA_APP,
@@ -33,10 +34,25 @@ def test_deploy_ui_and_kafka_active(juju: jubilant.Juju, ui_charm: Path):
         trust=True,
         channel=KAFKA_CHANNEL,
         config={"roles": "broker,controller"},
+        constraints=DEFAULT_CONSTRAINTS,
     )
-    juju.deploy(ui_charm, app=APP_NAME, trust=True, resources={IMAGE_RESOURCE_KEY: IMAGE_URI})
-    juju.deploy(TLS_APP, app=TLS_APP, channel=TLS_CHANNEL, trust=True)
-    juju.deploy(TRAEFIK_APP, app=TRAEFIK_APP, trust=True, channel=TRAEFIK_CHANNEL)
+    juju.deploy(
+        ui_charm,
+        app=APP_NAME,
+        trust=True,
+        resources={IMAGE_RESOURCE_KEY: IMAGE_URI},
+        constraints=DEFAULT_CONSTRAINTS,
+    )
+    juju.deploy(
+        TLS_APP, app=TLS_APP, channel=TLS_CHANNEL, trust=True, constraints=DEFAULT_CONSTRAINTS
+    )
+    juju.deploy(
+        TRAEFIK_APP,
+        app=TRAEFIK_APP,
+        trust=True,
+        channel=TRAEFIK_CHANNEL,
+        constraints=DEFAULT_CONSTRAINTS,
+    )
 
     juju.integrate(TLS_APP, f"{TRAEFIK_APP}:certificates")
     juju.integrate(APP_NAME, KAFKA_APP)
