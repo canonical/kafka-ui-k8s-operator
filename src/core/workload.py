@@ -44,7 +44,7 @@ class Paths:
     @property
     def jar(self) -> str:
         """Path to the Kafka UI application jar started by the service."""
-        return "/opt/kafka-ui/libs/api-1.3.0.jar"
+        return "/opt/kafka-ui/libs/api-1.5.0.jar"
 
     @property
     def java_cacerts(self) -> str:
