@@ -24,7 +24,8 @@ resources:
   kafka-ui-image:
     type: oci-image
     description: OCI Image for Kafka UI
-    upstream-source: ghcr.io/canonical/charmed-kafka-ui@sha256:b67df704bc08ef16f1ae8c5633c81b07a2c86d0b0163fd5f66d8369728262bc0
+    # FIXME: change to canonical image once released
+    upstream-source: ghcr.io/imanenami/charmed-kafka-ui@sha256:5b0d6c39eb3ba1e1a63e250c1dab97d4313b5b631e82a432e0a68af47bd7a258
 
 peers:
   cluster:

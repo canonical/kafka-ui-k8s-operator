@@ -5,6 +5,7 @@
 import json
 import logging
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -25,16 +26,21 @@ logger = logging.getLogger(__name__)
 
 METADATA = yaml.safe_load(Path("./metadata.yaml").read_text())
 APP_NAME = METADATA["name"]
+ARCHITECTURE = "arm64" if platform.machine() in ("aarch64", "arm64") else "amd64"
+DEFAULT_CONSTRAINTS = {"arch": ARCHITECTURE}
 CONNECT_APP = "kafka-connect-k8s"
-CONNECT_CHANNEL = "latest/edge"
+CONNECT_CHANNEL = "4/edge"
 KAFKA_APP = "kafka-k8s"
 KAFKA_CHANNEL = "4/edge"
 KARAPACE_APP = "karapace-k8s"
 KARAPACE_CHANNEL = "latest/edge"
+# FIXME: karapace-k8s has no arm64 release yet; remove once it's published.
+KARAPACE_SUPPORTED = ARCHITECTURE == "amd64"
 TLS_APP = "self-signed-certificates"
 TLS_CHANNEL = "1/stable"
 TRAEFIK_APP = "traefik-k8s"
-TRAEFIK_CHANNEL = "1.0/stable"
+# traefik-k8s 1.0 track is amd64-only, arm64 is published on latest/stable.
+TRAEFIK_CHANNEL = "1.0/stable" if ARCHITECTURE == "amd64" else "latest/stable"
 ROUTE_REL = "traefik-route"
 
 IAM_TERRAFORM_DIR = "tests/integration/terraform/iam"
@@ -272,4 +278,4 @@ def assert_login(juju: jubilant.Juju, password: str | None = None):
     clusters_json = clusters_resp.json()
     logger.info(f"{clusters_json=}")
     assert len(clusters_json) > 0
-    assert clusters_json[0].get("status") == "online"
+    assert clusters_json[0].get("status", "").lower() == "online"
